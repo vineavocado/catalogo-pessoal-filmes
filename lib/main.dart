@@ -10,7 +10,7 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        Provider<FilmeRepository>(create: (_) => FilmeRepository()),
+        Provider<FilmeRepository>(create: (_) => FilmeRepositoryMemoria()),
         ChangeNotifierProvider<CatalogoViewModel>(
           create: (context) =>
               CatalogoViewModel(context.read<FilmeRepository>())..carregar(),

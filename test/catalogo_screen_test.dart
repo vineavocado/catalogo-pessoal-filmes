@@ -12,7 +12,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
-        create: (_) => CatalogoViewModel(FilmeRepository())..carregar(),
+        create: (_) => CatalogoViewModel(FilmeRepositoryMemoria())..carregar(),
         child: const MaterialApp(home: CatalogoScreen()),
       ),
     );

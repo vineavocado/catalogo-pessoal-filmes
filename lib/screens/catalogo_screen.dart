@@ -147,7 +147,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   }
                 },
                 icon: const Icon(Icons.refresh),
-                label: const Text('Tentar novamente'),
+                label: Text(
+                  podeTentarNovamente
+                      ? 'Tentar novamente'
+                      : 'Recarregar catálogo',
+                ),
               ),
             ],
           ),

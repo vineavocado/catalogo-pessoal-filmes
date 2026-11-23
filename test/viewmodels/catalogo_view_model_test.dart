@@ -6,7 +6,7 @@ import 'package:catalogo_pessoal/repositories/filme_repository.dart';
 import 'package:catalogo_pessoal/viewmodels/catalogo_ui_state.dart';
 import 'package:catalogo_pessoal/viewmodels/catalogo_view_model.dart';
 
-class FakeFilmeRepository extends FilmeRepository {
+class FakeFilmeRepository implements FilmeRepository {
   final List<Filme> filmes = [];
 
   bool falharNaListagem = false;
