@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/filme.dart';
 import '../widgets/estado_vazio.dart';
 import '../widgets/filme_card.dart';
+import '../viewmodels/catalogo_ui_state.dart';
+import '../viewmodels/catalogo_view_model.dart';
 import 'detalhe_filme_screen.dart';
 import 'formulario_filme_screen.dart';
 
@@ -14,8 +17,6 @@ class CatalogoScreen extends StatefulWidget {
 }
 
 class _CatalogoScreenState extends State<CatalogoScreen> {
-  final List<Filme> _filmes = [];
-
   Future<void> _adicionarFilme() async {
     final novoFilme = await Navigator.push<Filme>(
       context,
@@ -26,13 +27,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       return;
     }
 
-    setState(() {
-      _filmes.add(novoFilme);
-    });
+    await context.read<CatalogoViewModel>().adicionar(novoFilme);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Filme adicionado com sucesso')),
-    );
+    if (!mounted) return;
+
+    _mostrarResultado('Filme adicionado com sucesso');
   }
 
   Future<void> _abrirDetalhe(Filme filme) async {
@@ -45,19 +44,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       return;
     }
 
-    final index = _filmes.indexWhere((item) => item.id == filmeAtualizado.id);
+    await context.read<CatalogoViewModel>().atualizar(filmeAtualizado);
 
-    if (index == -1) {
-      return;
-    }
+    if (!mounted) return;
 
-    setState(() {
-      _filmes[index] = filmeAtualizado;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Filme atualizado com sucesso')),
-    );
+    _mostrarResultado('Filme atualizado com sucesso');
   }
 
   Future<void> _confirmarExclusao(Filme filme) async {
@@ -71,15 +62,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context, false);
-              },
+              onPressed: () => Navigator.pop(context, false),
               child: const Text('Cancelar'),
             ),
             FilledButton(
-              onPressed: () {
-                Navigator.pop(context, true);
-              },
+              onPressed: () => Navigator.pop(context, true),
               child: const Text('Excluir'),
             ),
           ],
@@ -91,56 +78,98 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       return;
     }
 
-    setState(() {
-      _filmes.removeWhere((item) => item.id == filme.id);
-    });
+    await context.read<CatalogoViewModel>().excluir(filme.id);
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Filme excluído com sucesso')));
+    if (!mounted) return;
+
+    _mostrarResultado('Filme excluído com sucesso');
   }
 
-  Widget _buildConteudo() {
-    if (_filmes.isEmpty) {
-      return EstadoVazio(onAdicionar: _adicionarFilme);
-    }
+  void _mostrarResultado(String sucesso) {
+    final estado = context.read<CatalogoViewModel>().state;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final larguraDisponivel = constraints.maxWidth;
-        final colunas = larguraDisponivel >= 700 ? 2 : 1;
+    final mensagem = estado is CatalogoError ? estado.mensagem : sucesso;
 
-        return GridView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: _filmes.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: colunas,
-            mainAxisExtent: 88,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensagem)));
+  }
+
+  Widget _buildConteudo(CatalogoUiState estado) {
+    return switch (estado) {
+      CatalogoIdle() ||
+      CatalogoLoading() => const Center(child: CircularProgressIndicator()),
+
+      CatalogoEmpty() => EstadoVazio(onAdicionar: _adicionarFilme),
+
+      CatalogoLoaded(:final filmes) => LayoutBuilder(
+        builder: (context, constraints) {
+          final colunas = constraints.maxWidth >= 700 ? 2 : 1;
+
+          return GridView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: filmes.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: colunas,
+              mainAxisExtent: 88,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemBuilder: (context, index) {
+              final filme = filmes[index];
+
+              return FilmeCard(
+                key: ValueKey(filme.id),
+                filme: filme,
+                onTap: () => _abrirDetalhe(filme),
+                onExcluir: () => _confirmarExclusao(filme),
+              );
+            },
+          );
+        },
+      ),
+
+      CatalogoError(:final mensagem, :final podeTentarNovamente) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(mensagem, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  final viewModel = context.read<CatalogoViewModel>();
+
+                  if (podeTentarNovamente) {
+                    viewModel.tentarNovamente();
+                  } else {
+                    viewModel.carregar();
+                  }
+                },
+                icon: const Icon(Icons.refresh),
+                label: const Text('Tentar novamente'),
+              ),
+            ],
           ),
-          itemBuilder: (context, index) {
-            final filme = _filmes[index];
-
-            return FilmeCard(
-              key: ValueKey(filme.id),
-              filme: filme,
-              onTap: () => _abrirDetalhe(filme),
-              onExcluir: () => _confirmarExclusao(filme),
-            );
-          },
-        );
-      },
-    );
+        ),
+      ),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final estado = context.watch<CatalogoViewModel>().state;
+
+    final carregando =
+        estado is CatalogoIdle ||
+        estado is CatalogoLoading ||
+        estado is CatalogoError;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Meu Catálogo de Filmes')),
-      body: _buildConteudo(),
+      body: _buildConteudo(estado),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _adicionarFilme,
+        onPressed: carregando ? null : _adicionarFilme,
         tooltip: 'Adicionar filme',
         icon: const Icon(Icons.add),
         label: const Text('Adicionar'),
