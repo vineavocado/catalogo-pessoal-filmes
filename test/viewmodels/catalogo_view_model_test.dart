@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:catalogo_pessoal/models/filme.dart';
+import 'package:catalogo_pessoal/models/filme_api.dart';
 import 'package:catalogo_pessoal/repositories/filme_repository.dart';
 import 'package:catalogo_pessoal/viewmodels/catalogo_ui_state.dart';
 import 'package:catalogo_pessoal/viewmodels/catalogo_view_model.dart';
@@ -10,6 +12,7 @@ class FakeFilmeRepository implements FilmeRepository {
   final List<Filme> filmes = [];
 
   bool falharNaListagem = false;
+
   Completer<List<Filme>>? respostaPendente;
 
   @override
@@ -23,6 +26,11 @@ class FakeFilmeRepository implements FilmeRepository {
     }
 
     return List.unmodifiable(filmes);
+  }
+
+  @override
+  Future<List<FilmeApi>> pesquisar(String termo) async {
+    return [];
   }
 
   @override
