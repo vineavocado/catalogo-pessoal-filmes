@@ -30,9 +30,6 @@ class FilmeService {
 
     final uri = Uri.https('itunes.apple.com', '/search', {
       'term': consulta,
-      'country': 'br',
-      'media': 'movie',
-      'entity': 'movie',
       'limit': '25',
     });
 
@@ -61,15 +58,21 @@ class FilmeService {
         throw const FormatException('Lista de filmes inválida.');
       }
 
-      return resultados
-          .map((item) {
-            if (item is! Map) {
-              throw const FormatException('Dados de filme inválidos.');
-            }
+      final filmes = <FilmeApi>[];
 
-            return FilmeApi.fromJson(Map<String, dynamic>.from(item));
-          })
-          .toList(growable: false);
+      for (final item in resultados) {
+        if (item is! Map) {
+          throw const FormatException('Dados de filme inválidos.');
+        }
+
+        if (item['kind'] != 'feature-movie') {
+          continue;
+        }
+
+        filmes.add(FilmeApi.fromJson(Map<String, dynamic>.from(item)));
+      }
+
+      return filmes;
     } on TimeoutException {
       throw const FilmeApiException(
         'A resposta demorou demais. Tente novamente.',

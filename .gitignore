@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Android build artifacts
+/android/build/
+
+
+# Firebase Agent Skills (instala��o local)
+.agents/
+skills-lock.json

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../models/filme.dart';
 
@@ -14,6 +16,37 @@ class FilmeCard extends StatelessWidget {
     required this.onExcluir,
   });
 
+  Widget _construirImagem(BuildContext context) {
+    final caminho = filme.imagemLocalPath;
+
+    if (caminho != null && File(caminho).existsSync()) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          File(caminho),
+          width: 56,
+          height: 72,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _imagemPadrao(context),
+        ),
+      );
+    }
+
+    return _imagemPadrao(context);
+  }
+
+  Widget _imagemPadrao(BuildContext context) {
+    final tema = Theme.of(context);
+
+    return CircleAvatar(
+      backgroundColor: tema.colorScheme.secondaryContainer,
+      child: Icon(
+        Icons.movie_outlined,
+        color: tema.colorScheme.onSecondaryContainer,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -21,7 +54,7 @@ class FilmeCard extends StatelessWidget {
       child: Card(
         child: ListTile(
           onTap: onTap,
-          leading: const CircleAvatar(child: Icon(Icons.movie)),
+          leading: _construirImagem(context),
           title: Text(
             filme.titulo,
             maxLines: 1,

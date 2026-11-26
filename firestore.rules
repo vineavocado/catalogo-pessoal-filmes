@@ -1,0 +1,51 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function usuarioAutenticado(uid) {
+      return request.auth != null
+        && request.auth.uid == uid;
+    }
+
+    function filmeValido(uid, filmeId) {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'id',
+        'titulo',
+        'genero',
+        'ano',
+        'descricao'
+      ])
+      && request.resource.data.keys().hasOnly([
+        'uid',
+        'id',
+        'titulo',
+        'genero',
+        'ano',
+        'descricao'
+      ])
+      && request.resource.data.uid == uid
+      && request.resource.data.id == filmeId
+      && request.resource.data.titulo is string
+      && request.resource.data.genero is string
+      && request.resource.data.ano is int
+      && request.resource.data.descricao is string;
+    }
+
+    match /usuarios/{uid}/filmes/{filmeId} {
+      allow read: if usuarioAutenticado(uid);
+
+      allow create: if usuarioAutenticado(uid)
+        && filmeValido(uid, filmeId);
+
+      allow update: if usuarioAutenticado(uid)
+        && resource.data.uid == uid
+        && filmeValido(uid, filmeId);
+
+      allow delete: if usuarioAutenticado(uid)
+        && resource.data.uid == uid;
+    }
+  }
+}

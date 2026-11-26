@@ -4,14 +4,14 @@ import 'package:catalogo_pessoal/services/filme_service.dart';
 import 'package:catalogo_pessoal/viewmodels/catalogo_view_model.dart';
 import 'package:catalogo_pessoal/widgets/filme_card.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('mostra o estado vazio quando não existem filmes', (
+  testWidgets('mostra as opções de pesquisa e cadastro no estado vazio', (
     tester,
   ) async {
     final client = MockClient((request) async {
@@ -38,10 +38,20 @@ void main() {
     expect(find.text('Nenhum filme cadastrado'), findsOneWidget);
 
     expect(
-      find.text('Adicione um filme para começar seu catálogo.'),
+      find.text(
+        'Pesquise um filme na internet ou cadastre '
+        'os dados manualmente para começar seu catálogo.',
+      ),
       findsOneWidget,
     );
 
+    expect(find.text('Pesquisar filmes'), findsOneWidget);
+    expect(find.text('Adicionar manualmente'), findsOneWidget);
+
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsOneWidget);
+
+    expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byType(FilmeCard), findsNothing);
   });
 }

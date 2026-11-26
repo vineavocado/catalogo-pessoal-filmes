@@ -21,6 +21,7 @@ void main() {
             {
               'trackId': 123,
               'trackName': 'Interestelar',
+              'kind': 'feature-movie',
               'primaryGenreName': 'Ficção científica',
               'releaseDate': '2014-11-07T08:00:00Z',
               'longDescription': 'Uma viagem pelo espaço.',
@@ -45,8 +46,12 @@ void main() {
 
     expect(uriRecebida.path, '/search');
     expect(uriRecebida.queryParameters['term'], 'Interestelar');
-    expect(uriRecebida.queryParameters['media'], 'movie');
-    expect(uriRecebida.queryParameters['country'], 'br');
+
+    // Confirma que a consulta não utiliza os filtros que
+    // estavam impedindo a API de retornar os filmes.
+    expect(uriRecebida.queryParameters.containsKey('media'), isFalse);
+    expect(uriRecebida.queryParameters.containsKey('country'), isFalse);
+    expect(uriRecebida.queryParameters.containsKey('entity'), isFalse);
   });
 
   test('retorna lista vazia quando a API não encontra filmes', () async {

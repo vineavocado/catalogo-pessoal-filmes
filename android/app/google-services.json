@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "775668674351",
+    "project_id": "catalogo-de-filmes-mobile-ii",
+    "storage_bucket": "catalogo-de-filmes-mobile-ii.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775668674351:android:e950757c21f022281d7bda",
+        "android_client_info": {
+          "package_name": "com.example.catalogo_pessoal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3cEyhfh2tPQrCThTADn8EJ8YH-tNVbY8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
