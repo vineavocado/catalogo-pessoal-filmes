@@ -28,6 +28,8 @@ class FilmeService {
       return [];
     }
 
+    // Não adicionar country, media ou entity.
+    // Esses parâmetros zeraram os resultados nos nossos testes.
     final uri = Uri.https('itunes.apple.com', '/search', {
       'term': consulta,
       'limit': '25',
@@ -62,14 +64,22 @@ class FilmeService {
 
       for (final item in resultados) {
         if (item is! Map) {
-          throw const FormatException('Dados de filme inválidos.');
-        }
-
-        if (item['kind'] != 'feature-movie') {
           continue;
         }
 
-        filmes.add(FilmeApi.fromJson(Map<String, dynamic>.from(item)));
+        final dados = Map<String, dynamic>.from(item);
+
+        // Mantém somente filmes, ignorando episódios e livros.
+        if (dados['kind'] != 'feature-movie') {
+          continue;
+        }
+
+        // Um resultado incompleto não deve interromper a pesquisa.
+        try {
+          filmes.add(FilmeApi.fromJson(dados));
+        } on FormatException {
+          continue;
+        }
       }
 
       return filmes;

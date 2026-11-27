@@ -217,7 +217,7 @@ class _PesquisaFilmesScreenState extends State<PesquisaFilmesScreen> {
                     onSubmitted: (_) => _pesquisar(),
                     decoration: const InputDecoration(
                       labelText: 'Título do filme',
-                      hintText: 'Ex.: Interestelar',
+                      hintText: 'Ex.: Minecraft',
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),

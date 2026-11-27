@@ -20,11 +20,11 @@ void main() {
           'results': [
             {
               'trackId': 123,
-              'trackName': 'Interestelar',
+              'trackName': 'Minecraft',
               'kind': 'feature-movie',
-              'primaryGenreName': 'Ficção científica',
-              'releaseDate': '2014-11-07T08:00:00Z',
-              'longDescription': 'Uma viagem pelo espaço.',
+              'primaryGenreName': 'Aventura',
+              'releaseDate': '2025-04-04T08:00:00Z',
+              'longDescription': 'Uma aventura no mundo dos blocos.',
             },
           ],
         }),
@@ -37,20 +37,24 @@ void main() {
 
     final service = FilmeService(client);
 
-    final filmes = await service.pesquisar('Interestelar');
+    final filmes = await service.pesquisar('Minecraft');
 
     expect(filmes, hasLength(1));
-    expect(filmes.first.titulo, 'Interestelar');
-    expect(filmes.first.genero, 'Ficção científica');
-    expect(filmes.first.ano, 2014);
+    expect(filmes.first.titulo, 'Minecraft');
+    expect(filmes.first.genero, 'Aventura');
+    expect(filmes.first.ano, 2025);
+    expect(filmes.first.descricao, 'Uma aventura no mundo dos blocos.');
 
     expect(uriRecebida.path, '/search');
-    expect(uriRecebida.queryParameters['term'], 'Interestelar');
+    expect(uriRecebida.queryParameters['term'], 'Minecraft');
+    expect(uriRecebida.queryParameters['limit'], '25');
 
-    // Confirma que a consulta não utiliza os filtros que
-    // estavam impedindo a API de retornar os filmes.
-    expect(uriRecebida.queryParameters.containsKey('media'), isFalse);
+    // A pesquisa não utiliza filtros que zeraram
+    // os resultados nos testes da API.
     expect(uriRecebida.queryParameters.containsKey('country'), isFalse);
+
+    expect(uriRecebida.queryParameters.containsKey('media'), isFalse);
+
     expect(uriRecebida.queryParameters.containsKey('entity'), isFalse);
   });
 
@@ -90,6 +94,42 @@ void main() {
     expect(quantidadeRequisicoes, 0);
   });
 
+  test('ignora resultados que não são filmes', () async {
+    final client = MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'resultCount': 2,
+          'results': [
+            {
+              'trackId': 123,
+              'trackName': 'Minecraft',
+              'kind': 'feature-movie',
+              'primaryGenreName': 'Aventura',
+              'releaseDate': '2025-04-04T08:00:00Z',
+              'longDescription': 'Uma aventura no mundo dos blocos.',
+            },
+            {
+              'trackId': 456,
+              'trackName': 'Um episódio qualquer',
+              'kind': 'tv-episode',
+            },
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+
+    addTearDown(client.close);
+
+    final service = FilmeService(client);
+
+    final filmes = await service.pesquisar('Minecraft');
+
+    expect(filmes, hasLength(1));
+    expect(filmes.first.titulo, 'Minecraft');
+  });
+
   test('converte status HTTP inesperado em erro da API', () async {
     final client = MockClient((request) async {
       return http.Response('{}', 503);
@@ -100,7 +140,7 @@ void main() {
     final service = FilmeService(client);
 
     await expectLater(
-      service.pesquisar('Interestelar'),
+      service.pesquisar('Minecraft'),
       throwsA(
         isA<FilmeApiException>().having(
           (erro) => erro.statusCode,
@@ -121,7 +161,7 @@ void main() {
     final service = FilmeService(client);
 
     await expectLater(
-      service.pesquisar('Interestelar'),
+      service.pesquisar('Minecraft'),
       throwsA(
         isA<FilmeApiException>().having(
           (erro) => erro.mensagem,
@@ -146,7 +186,7 @@ void main() {
     );
 
     await expectLater(
-      service.pesquisar('Interestelar'),
+      service.pesquisar('Minecraft'),
       throwsA(
         isA<FilmeApiException>().having(
           (erro) => erro.mensagem,
@@ -171,7 +211,7 @@ void main() {
     final service = FilmeService(client);
 
     await expectLater(
-      service.pesquisar('Interestelar'),
+      service.pesquisar('Minecraft'),
       throwsA(
         isA<FilmeApiException>().having(
           (erro) => erro.mensagem,

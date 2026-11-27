@@ -18,7 +18,10 @@ class FilmeApi {
     final titulo = json['trackName'];
     final dataLancamento = json['releaseDate'];
 
-    if (id is! num || titulo is! String || dataLancamento is! String) {
+    if (id is! num ||
+        titulo is! String ||
+        titulo.trim().isEmpty ||
+        dataLancamento is! String) {
       throw const FormatException('Dados do filme inválidos.');
     }
 
