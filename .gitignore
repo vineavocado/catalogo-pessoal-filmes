@@ -54,3 +54,9 @@ app.*.map.json
 # Firebase Agent Skills (instala��o local)
 .agents/
 skills-lock.json
+
+# Chaves privadas de assinatura Android
+android/key.properties
+android/*.jks
+android/*.keystore
+android/*.p12
